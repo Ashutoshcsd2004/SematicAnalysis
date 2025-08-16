@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Sentiment Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- External CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="custom-card">
+        <h2>Sentiment Analysis Tool</h2>
+        <form method="POST">
+            <textarea name="text" rows="5" placeholder="Enter your text here">{{ text }}</textarea><br>
+            <button type="submit" class="btn-custom">Analyze</button>
+        </form>
+
+        {% if sentiment %}
+            <h3 class="result-text">Result: {{ sentiment }}</h3>
+            <p class="result-values">
+                <b>Polarity:</b> {{ polarity }} | <b>Subjectivity:</b> {{ subjectivity }}
+            </p>
+
+            <div class="charts">
+                <!-- Pie Chart -->
+                <canvas id="pieChart"></canvas>
+                <!-- Bar Chart -->
+                <canvas id="barChart"></canvas>
+            </div>
+
+            <script>
+                // Pie Chart
+                const pieData = {
+                    labels: ["Positive", "Negative", "Neutral"],
+                    datasets: [{
+                        data: [
+                            "{{ 1 if sentiment=='Positive' else 0 }}",
+                            "{{ 1 if sentiment=='Negative' else 0 }}",
+                            "{{ 1 if sentiment=='Neutral' else 0 }}"
+                        ],
+                        backgroundColor: ["#4caf50", "#f44336", "#ff9800"]
+                    }]
+                };
+                new Chart(document.getElementById("pieChart"), {
+                    type: "pie",
+                    data: pieData
+                });
+
+                // Bar Chart
+                const barData = {
+                    labels: ["Polarity", "Subjectivity"],
+                    datasets: [{
+                        label: "Values",
+                        data: [{{ polarity if polarity else 0 }}, {{ subjectivity if subjectivity else 0 }}],
+                        backgroundColor: ["#2196f3", "#9c27b0"]
+                    }]
+                };
+                new Chart(document.getElementById("barChart"), {
+                    type: "bar",
+                    data: barData,
+                    options: { scales: { y: { beginAtZero: true, max: 1 } } }
+                });
+            </script>
+        {% endif %}
+    </div>
+
+    <div class="about-box">
+        <h5>About This Tool</h5>
+        <p>
+            This Sentiment Analysis Tool uses <b>TextBlob</b> to analyze text polarity (positive/negative/neutral) 
+            and subjectivity (opinion vs fact). It also visualizes results with interactive charts.
+        </p>
+    </div>
+</body>
+</html>
